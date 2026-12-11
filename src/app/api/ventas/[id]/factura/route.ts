@@ -268,9 +268,10 @@ export async function GET(request: NextRequest, ctxParams: { params: Promise<{ i
       const fe = feQ.data as { estado_sifen?: string | null; cdc?: string | null } | null;
       const estadoDe = String(fe?.estado_sifen ?? "");
 
-      // Aprobado por SET → el legal es el KuDE. Redirigimos ahí en vez de
-      // imprimir un comprobante interno que ya no hace falta.
-      if (estadoDe === "aprobado") {
+      // Firmado (o ya enviado / aprobado) → el legal es el KuDE. El envío a la
+      // SET va al final del día, así que no esperamos la aprobación: la
+      // factura ya tiene CDC y QR y se imprime al toque.
+      if (["firmado", "enviado", "en_proceso", "aprobado"].includes(estadoDe)) {
         // Location RELATIVO a propósito: el navegador lo resuelve contra el
         // dominio público de su barra de direcciones. `origin` del request es
         // el interno (localhost:3000 tras el proxy) y rompe con connection

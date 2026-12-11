@@ -149,14 +149,16 @@ export async function GET(
       });
     }
 
-    // El KuDE se genera desde el XML firmado, que existe una vez aprobado. Un DE
+    // El KuDE se genera desde el XML firmado. Con el envío a la SET al final
+    // del día, la factura de caja se imprime desde que está firmada (ya tiene
+    // CDC y QR; la SET admite transmitir el DE hasta 72 h después). Un DE
     // cancelado conserva su XML firmado y su CDC: el documento fue legalmente
     // emitido y luego anulado, así que su KuDE sigue siendo imprimible (para
     // archivo / entregar copia con la marca de cancelado).
     const estadoKude = String(feRow.estado_sifen);
-    if (estadoKude !== "aprobado" && estadoKude !== "cancelado") {
+    if (!["firmado", "enviado", "en_proceso", "aprobado", "cancelado"].includes(estadoKude)) {
       return NextResponse.json(
-        errorResponse("El KuDE solo está disponible con el documento electrónico aprobado o cancelado."),
+        errorResponse("El KuDE está disponible desde que la factura está firmada."),
         { status: 403 }
       );
     }
