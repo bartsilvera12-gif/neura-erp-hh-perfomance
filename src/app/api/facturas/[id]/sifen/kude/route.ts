@@ -156,7 +156,7 @@ export async function GET(
     // emitido y luego anulado, así que su KuDE sigue siendo imprimible (para
     // archivo / entregar copia con la marca de cancelado).
     const estadoKude = String(feRow.estado_sifen);
-    if (!["firmado", "enviado", "en_proceso", "aprobado", "cancelado"].includes(estadoKude)) {
+    if (!["firmado", "error_envio", "enviado", "en_proceso", "aprobado", "cancelado"].includes(estadoKude)) {
       return NextResponse.json(
         errorResponse("El KuDE está disponible desde que la factura está firmada."),
         { status: 403 }
